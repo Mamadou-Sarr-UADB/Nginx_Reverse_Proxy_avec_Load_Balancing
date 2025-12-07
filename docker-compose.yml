@@ -1,0 +1,62 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+    networks:
+      - app-network
+
+  backend1:
+    image: node:18-alpine
+    container_name: backend1
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && node server.js"
+    environment:
+      - PORT=3001
+      - SERVER_NAME=Backend-1
+      - COLOR=#3498db
+    networks:
+      - app-network
+
+  backend2:
+    image: node:18-alpine
+    container_name: backend2
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && node server.js"
+    environment:
+      - PORT=3002
+      - SERVER_NAME=Backend-2
+      - COLOR=#e74c3c
+    networks:
+      - app-network
+
+  backend3:
+    image: node:18-alpine
+    container_name: backend3
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && node server.js"
+    environment:
+      - PORT=3003
+      - SERVER_NAME=Backend-3
+      - COLOR=#2ecc71
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
